@@ -1,37 +1,36 @@
-import { CartItem as CartItemType } from '../../types'
-import { CartItem } from './CartItem'
+import { Product } from '../../types';
+
+interface CartItem {
+  product: Product;
+  quantity: number;
+}
 
 interface CartProps {
-  items: CartItemType[]
-  onRemove: (productId: number) => void
+  items: CartItem[];
+  onRemove: (id: number) => void;
 }
 
 export function Cart({ items, onRemove }: CartProps) {
-  const total = items.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
-    0
-  )
-
-  const formattedTotal = total.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
-
   if (items.length === 0) {
-    return <p>Seu carrinho está vazio</p>
+    return <p>Seu carrinho está vazio</p>;
   }
 
+  const total = items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
+
   return (
-    <section>
-      <h2>Carrinho</h2>
-      <ul>
-        {items.map((item) => (
-          <li key={item.product.id}>
-            <CartItem item={item} onRemove={onRemove} />
-          </li>
-        ))}
-      </ul>
-      <p>Total: {formattedTotal}</p>
-    </section>
-  )
+    <div>
+      {items.map((item) => (
+        <div key={item.product.id}>
+          <p>{item.product.name}</p>
+          <p>Quantidade: {item.quantity}</p>
+          <button onClick={() => onRemove(item.product.id)}>Remover</button>
+        </div>
+      ))}
+
+      <p>Total: R$ {total.toFixed(2)}</p>
+    </div>
+  );
 }

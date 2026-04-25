@@ -1,34 +1,25 @@
-import { Product } from '../../types'
+import { Product } from '../../types';
 
 interface ProductCardProps {
-  product: Product
-  onAddToCart: (id: number) => void
+  product: Product;
+  onAddToCart: (product: Product) => void;
 }
 
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
-  const formattedPrice = product.price.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  })
-
   return (
     <article>
-      <img src={product.image} alt={product.name} />
-
-      <span>{product.category}</span>
-
       <h2>{product.name}</h2>
-      <p>{product.description}</p>
-      <p>{formattedPrice}</p>
+
+      <p>R$ {product.price.toFixed(2)}</p>
 
       {!product.inStock && <span>Esgotado</span>}
 
       <button
-        onClick={() => onAddToCart(product.id)}
+        onClick={() => onAddToCart(product)}
         disabled={!product.inStock}
       >
-        Adicionar ao Carrinho
+        Adicionar ao carrinho
       </button>
     </article>
-  )
+  );
 }

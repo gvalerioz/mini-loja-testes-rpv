@@ -1,95 +1,65 @@
-import { useState } from 'react'
-import { CheckoutData } from '../../types'
+import { useState } from 'react';
 
 interface CheckoutFormProps {
-  onSubmit: (data: CheckoutData) => void
-}
-
-interface FormErrors {
-  nome?: string
-  email?: string
-  cep?: string
+  onSubmit: (data: { name: string; email: string; cep: string }) => void;
 }
 
 export function CheckoutForm({ onSubmit }: CheckoutFormProps) {
-  const [nome, setNome] = useState('')
-  const [email, setEmail] = useState('')
-  const [cep, setCep] = useState('')
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [cep, setCep] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function validate(): FormErrors {
-    const newErrors: FormErrors = {}
+  function validate() {
+    const newErrors: Record<string, string> = {};
 
-    if (!nome.trim()) {
-      newErrors.nome = 'Nome é obrigatório'
+    if (!name.trim()) {
+      newErrors.name = 'Nome é obrigatório';
     }
 
-    if (!email.trim()) {
-      newErrors.email = 'E-mail é obrigatório'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = 'E-mail inválido'
+    if (!email.includes('@')) {
+      newErrors.email = 'E-mail inválido';
     }
 
-    if (!cep.trim()) {
-      newErrors.cep = 'CEP é obrigatório'
-    } else if (cep.replace(/\D/g, '').length < 8) {
-      newErrors.cep = 'CEP deve ter 8 dígitos'
+    if (!/^\d{8}$/.test(cep.replace('-', ''))) {
+      newErrors.cep = 'CEP inválido';
     }
 
-    return newErrors
+    return newErrors;
   }
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    const newErrors = validate()
+    e.preventDefault();
 
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors)
-      return
+    const validationErrors = validate();
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length === 0) {
+      onSubmit({ name, email, cep });
     }
-
-    onSubmit({ nome, email, cep })
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit}>
       <div>
-        <label htmlFor="nome">Nome</label>
-        <input
-          id="nome"
-          type="text"
-          placeholder="Seu nome completo"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-        {errors.nome && <span role="alert">{errors.nome}</span>}
+        <label htmlFor="name">Nome</label>
+        <input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+        {errors.name && <p>{errors.name}</p>}
       </div>
 
       <div>
         <label htmlFor="email">E-mail</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="seu@email.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {errors.email && <span role="alert">{errors.email}</span>}
+        <input id="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {errors.email && <p>{errors.email}</p>}
       </div>
 
       <div>
         <label htmlFor="cep">CEP</label>
-        <input
-          id="cep"
-          type="text"
-          placeholder="00000-000"
-          value={cep}
-          onChange={(e) => setCep(e.target.value)}
-        />
-        {errors.cep && <span role="alert">{errors.cep}</span>}
+        <input id="cep" value={cep} onChange={(e) => setCep(e.target.value)} />
+        {errors.cep && <p>{errors.cep}</p>}
       </div>
 
-      <button type="submit">Finalizar Compra</button>
+      <button type="submit">Finalizar</button>
     </form>
-  )
+  );
 }

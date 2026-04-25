@@ -1,52 +1,49 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { Cart } from './Cart'
-import { mockCartItems } from '../../data/products'
-
-/**
- * Exercício 2 — Cart
- *
- * Nível de dificuldade: Avançado (scaffolding mínimo)
- * Apenas as descrições estão prontas. Você escreve tudo: render, queries e assertions.
- *
- * Conceitos praticados:
- *  - render() com props complexas
- *  - Queries semânticas
- *  - Verificação de estado calculado (total)
- *  - Assertions negativas
- *  - Mock functions + toHaveBeenCalledWith()
- *
- * Dados úteis (mockCartItems):
- *  - Camiseta Básica  → R$ 49,90 × 2 = R$ 99,80
- *  - Tênis Esportivo  → R$ 199,90 × 1 = R$ 199,90
- *  - Total esperado   → R$ 299,70
- */
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Cart } from './Cart';
+import { mockCartItems } from '../../data/products';
 
 describe('Cart', () => {
-  it('exibe a mensagem "Seu carrinho está vazio" quando não há itens', () => {
-    // TODO: renderize o Cart com items={[]} e onRemove={jest.fn()}
-    // e verifique que a mensagem de carrinho vazio está na tela
-  })
+  // Caso 1 — Com carrinho vazio, deve aparecer mensagem informativa
+  it('deve exibir mensagem quando o carrinho está vazio', () => {
+    render(<Cart items={[]} onRemove={() => {}} />);
 
-  it('renderiza todos os itens do carrinho', () => {
-    // TODO: renderize o Cart com mockCartItems
-    // e verifique que os nomes dos dois produtos aparecem na tela
-  })
+    expect(screen.getByText(/seu carrinho está vazio/i)).toBeInTheDocument();
+  });
 
-  it('exibe o total correto somando os itens', () => {
-    // TODO: renderize o Cart com mockCartItems
-    // e verifique que o total "R$\xa0299,70" aparece na tela
-  })
+  // Caso 2 — Os nomes dos produtos do mockCartItems devem aparecer na lista
+  it('deve exibir os nomes dos produtos do carrinho', () => {
+    render(<Cart items={mockCartItems} onRemove={() => {}} />);
 
-  it('chama onRemove com o id correto ao clicar em "Remover"', async () => {
-    // TODO: crie um mock para onRemove
-    // renderize o Cart com mockCartItems e o mock
-    // clique no botão "Remover" do primeiro item (Camiseta Básica, id=1)
-    // e verifique que onRemove foi chamado com o id correto
-  })
+    // mockCartItems tem Camiseta Básica e Tênis Esportivo
+    expect(screen.getByText(/camiseta básica/i)).toBeInTheDocument();
+    expect(screen.getByText(/tênis esportivo/i)).toBeInTheDocument();
+  });
 
-  it('não exibe o total quando o carrinho está vazio', () => {
-    // TODO: renderize o Cart com items={[]}
-    // e use uma assertion *negativa* para verificar que nenhum texto de "Total" aparece
-  })
-})
+  // Caso 3 — Total: 49,90×2 + 199,90×1 = R$ 299,70
+  it('deve exibir o total calculado corretamente', () => {
+    render(<Cart items={mockCartItems} onRemove={() => {}} />);
+
+    expect(screen.getByText(/299,70/)).toBeInTheDocument();
+  });
+
+  // Caso 4 — Clica em Remover e verifica se onRemove foi chamado com o id certo
+  it('deve chamar onRemove com o id correto ao clicar em Remover', async () => {
+    const user = userEvent.setup();
+    const handleRemove = jest.fn();
+    render(<Cart items={mockCartItems} onRemove={handleRemove} />);
+
+    const removeButtons = screen.getAllByRole('button', { name: /remover/i });
+    await user.click(removeButtons[0]);
+
+    expect(handleRemove).toHaveBeenCalledTimes(1);
+    expect(handleRemove).toHaveBeenCalledWith(mockCartItems[0].product.id);
+  });
+
+  // Caso 5 — Quando há itens, a mensagem de vazio NÃO deve aparecer
+  it('não deve exibir mensagem de vazio quando há itens no carrinho', () => {
+    render(<Cart items={mockCartItems} onRemove={() => {}} />);
+
+    expect(screen.queryByText(/seu carrinho está vazio/i)).not.toBeInTheDocument();
+  });
+});
